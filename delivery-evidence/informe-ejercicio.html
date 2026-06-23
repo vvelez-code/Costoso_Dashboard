@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Informe Ejecutivo - ContosoDashboard Spec-Driven Development</title>
+    <style>
+        :root {
+            --bg: #eef2f7;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --ink: #142033;
+            --muted: #516074;
+            --line: #d7e0ea;
+            --brand: #0f4c81;
+            --brand-deep: #0a2f4e;
+            --brand-soft: #e7f0f8;
+            --success: #147a58;
+            --attention: #9b6a00;
+            --shadow: 0 18px 40px rgba(15, 37, 64, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Aptos, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #f4f7fb 0%, var(--bg) 100%);
+            color: var(--ink);
+            line-height: 1.6;
+        }
+
+        .cover {
+            padding: 32px 24px 40px;
+            background: linear-gradient(135deg, var(--brand-deep) 0%, #123f67 52%, var(--brand) 100%);
+            color: #ffffff;
+        }
+
+        .cover-inner,
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .cover-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: flex-start;
+            padding-bottom: 28px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            margin-bottom: 28px;
+        }
+
+        .brand-block {
+            max-width: 760px;
+        }
+
+        .kicker {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 7px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .report-id {
+            min-width: 250px;
+            padding: 18px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .report-id strong,
+        .meta-item strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.74);
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: clamp(34px, 5vw, 58px);
+            line-height: 1.04;
+            letter-spacing: -0.03em;
+        }
+
+        .subtitle {
+            max-width: 820px;
+            margin: 0;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.84);
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .meta-item {
+            padding: 16px 18px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        main {
+            padding: 26px 24px 68px;
+        }
+
+        section {
+            margin-top: 28px;
+            padding: 28px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .section-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--brand);
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 0;
+            font-size: 30px;
+            letter-spacing: -0.02em;
+        }
+
+        p,
+        li,
+        td,
+        th {
+            color: var(--muted);
+        }
+
+        .executive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .metric {
+            padding: 20px;
+            border-radius: 16px;
+            background: var(--surface-alt);
+            border: 1px solid var(--line);
+        }
+
+        .metric .value {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--brand);
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .metric strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 15px;
+            color: var(--ink);
+        }
+
+        .chip {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .chip.ok {
+            background: #ddf5eb;
+            color: var(--success);
+        }
+
+        .chip.warn {
+            background: #fff2d5;
+            color: var(--attention);
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 0.95fr;
+            gap: 20px;
+        }
+
+        .card {
+            padding: 22px;
+            border-radius: 16px;
+            background: var(--surface-alt);
+            border: 1px solid var(--line);
+        }
+
+        .card h3 {
+            margin: 0 0 12px;
+            font-size: 18px;
+            color: var(--ink);
+        }
+
+        .timeline {
+            display: grid;
+            gap: 14px;
+        }
+
+        .step {
+            display: grid;
+            grid-template-columns: 68px 1fr;
+            gap: 16px;
+            align-items: start;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .step:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-index {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            border-radius: 12px;
+            background: var(--brand-soft);
+            color: var(--brand);
+            font-weight: 700;
+        }
+
+        .step strong {
+            display: block;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .evidence-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 18px;
+        }
+
+        figure {
+            margin: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #dde5ee;
+        }
+
+        figcaption {
+            padding: 16px 18px 18px;
+        }
+
+        figcaption strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--ink);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 14px;
+        }
+
+        thead {
+            background: #ecf2f8;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            vertical-align: top;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+        }
+
+        code {
+            padding: 2px 7px;
+            border-radius: 8px;
+            background: #edf3f8;
+            color: #214e72;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.94em;
+        }
+
+        .status-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-top: 18px;
+            padding: 18px 20px;
+            border-radius: 16px;
+            background: linear-gradient(90deg, #edf7f3 0%, #f8fbfd 100%);
+            border: 1px solid #cfe5db;
+        }
+
+        .status-panel p {
+            margin: 0;
+        }
+
+        a {
+            color: var(--brand);
+        }
+
+        .note-box {
+            padding: 18px 20px;
+            border-radius: 16px;
+            background: #f8fbfd;
+            border: 1px solid var(--line);
+        }
+
+        .closing {
+            background: linear-gradient(180deg, #ffffff 0%, #f7fafc 100%);
+        }
+
+        .signature {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 880px) {
+            .cover-top,
+            .status-panel,
+            .overview-grid {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+
+            .cover-top {
+                padding-bottom: 22px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            section {
+                padding: 22px 18px;
+            }
+
+            .step {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="cover">
+        <div class="cover-inner">
+            <div class="cover-top">
+                <div class="brand-block">
+                    <span class="kicker">Informe Ejecutivo de Entrega</span>
+                    <h1>ContosoDashboard<br />Spec-Driven Development</h1>
+                    <p class="subtitle">
+                        Documento de evidencia orientado a entrega corporativa, con trazabilidad del proceso, resultados
+                        funcionales, incidencias resueltas y soportes visuales obtenidos directamente sobre la aplicacion y el repositorio remoto.
+                    </p>
+                </div>
+
+                <div class="report-id">
+                    <strong>Identificador de entrega</strong>
+                    <div>CD-SDD-2026-06-23</div>
+                    <br />
+                    <strong>Estado</strong>
+                    <div>Publicado y verificable</div>
+                </div>
+            </div>
+
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <strong>Repositorio</strong>
+                    <span>vvelez-code/Costoso_Dashboard</span>
+                </div>
+                <div class="meta-item">
+                    <strong>Rama publicada</strong>
+                    <span>001-document-upload-and</span>
+                </div>
+                <div class="meta-item">
+                    <strong>Fecha de corte</strong>
+                    <span>2026-06-23</span>
+                </div>
+                <div class="meta-item">
+                    <strong>Metodo de evidencia</strong>
+                    <span>Capturas reales tomadas con Playwright en navegador integrado</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section>
+                <div class="section-head">
+                    <div>
+                        <span class="section-label">Resumen Ejecutivo</span>
+                        <h2>Estado consolidado de la entrega</h2>
+                    </div>
+                </div>
+                <div class="executive-grid">
+                    <div class="metric">
+                        <span class="value">7</span>
+                        <strong>Hitos de commit</strong>
+                        <p>La historia publicada fue estructurada por fases del flujo spec-driven y por ajustes posteriores separados.</p>
+                    </div>
+                    <div class="metric">
+                        <span class="value">5</span>
+                        <strong>Evidencias visuales</strong>
+                        <p>Se incorporaron soportes reales del login, dashboard, gestion documental y repositorio publicado.</p>
+                    </div>
+                    <div class="metric">
+                        <span class="value">1</span>
+                        <strong>MVP operativo</strong>
+                        <p>La funcionalidad central de carga y gestion de documentos quedo demostrada en ejecucion local.</p>
+                    </div>
+                    <div class="metric">
+                        <span class="value">2</span>
+                        <strong>Planos de verificacion</strong>
+                        <p>La entrega incluye evidencia del producto funcionando y evidencia de trazabilidad en GitHub.</p>
+                    </div>
+                </div>
+                <div class="status-panel">
+                    <p><strong>Conclusión ejecutiva:</strong> la entrega es presentable y verificable, con separación explícita entre el alcance base del laboratorio y los cambios posteriores de localización.</p>
+                    <span class="chip ok">Entrega validada</span>
+                </div>
+            </section>
+
+            <section>
+                <div class="section-head">
+                    <div>
+                        <span class="section-label">Trazabilidad</span>
+                        <h2>Proceso ejecutado</h2>
+                    </div>
+                </div>
+                <div class="timeline">
+                    <div class="step">
+                        <div class="step-index">Paso 1</div>
+                        <div>
+                            <strong>Inicialización de GitHub Spec Kit</strong>
+                            Se adecuó el repositorio para trabajo spec-driven, incorporando los recursos operativos y documentales bajo <code>.github</code> y <code>.specify</code>.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-index">Paso 2</div>
+                        <div>
+                            <strong>Definición de constitución</strong>
+                            Se formalizó una constitución alineada con el enfoque offline-first, controles de seguridad por rol y ejecución incremental.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-index">Paso 3</div>
+                        <div>
+                            <strong>Especificación del feature</strong>
+                            Se generó la especificación de Document Upload and Management a partir del documento de stakeholders, integrando escenarios, requisitos y criterios de éxito.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-index">Paso 4</div>
+                        <div>
+                            <strong>Plan técnico y desglose de tareas</strong>
+                            Se prepararon <code>plan.md</code>, <code>research.md</code>, <code>data-model.md</code>, <code>quickstart.md</code>, el contrato HTTP y <code>tasks.md</code>.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-index">Paso 5</div>
+                        <div>
+                            <strong>Implementación del MVP</strong>
+                            Se incorporaron modelos, servicios, almacenamiento local, endpoints seguros y pantallas de documentos, junto con la adaptación técnica a SQLite.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-index">Paso 6</div>
+                        <div>
+                            <strong>Validación y publicación</strong>
+                            Se verificó compilación, flujo funcional base del MVP y publicación de la rama <code>001-document-upload-and</code> en GitHub.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-index">Paso 7</div>
+                        <div>
+                            <strong>Separación de cambios posteriores</strong>
+                            La localización del frontend al español y los ajustes del host se registraron en un commit independiente para preservar la trazabilidad del alcance original.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <div class="section-head">
+                    <div>
+                        <span class="section-label">Lectura Ejecutiva</span>
+                        <h2>Alcance y criterio de entrega</h2>
+                    </div>
+                </div>
+                <div class="overview-grid">
+                    <div class="card">
+                        <h3>Alcance cubierto</h3>
+                        <p>
+                            La solución cubre el ciclo central del laboratorio: recursos Spec Kit, constitución, especificación,
+                            planificación técnica, tareas, implementación del MVP y publicación de la rama de trabajo.
+                        </p>
+                        <p>
+                            A nivel funcional, el MVP demuestra carga de documentos con metadatos, visualización del listado,
+                            integración con dashboard y acceso seguro a las operaciones principales del documento.
+                        </p>
+                    </div>
+                    <div class="card">
+                        <h3>Criterio de presentación</h3>
+                        <p>
+                            Para la entrega se priorizó trazabilidad, verificabilidad y separación entre alcance base y cambios posteriores.
+                        </p>
+                        <p>
+                            El resultado final es apto para una revisión ejecutiva o académica, con evidencia visual real y narrativa de resolución de incidencias.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <div class="section-head">
+                    <div>
+                        <span class="section-label">Soporte Visual</span>
+                        <h2>Evidencias operativas y de repositorio</h2>
+                    </div>
+                </div>
+                <div class="evidence-grid">
+                    <figure>
+                        <img src="images/01-login.png" alt="Pantalla de inicio de sesion de ContosoDashboard" />
+                        <figcaption>
+                            <strong>Evidencia 1. Acceso a la aplicación</strong>
+                            Aplicación levantada en <code>http://localhost:5000</code>, con autenticación simulada para el entorno de formación y acceso al flujo funcional del ejercicio.
+                        </figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/02-dashboard.png" alt="Dashboard principal de ContosoDashboard" />
+                        <figcaption>
+                            <strong>Evidencia 2. Dashboard autenticado</strong>
+                            Inicio de sesión realizado como Ni Kang, mostrando tablero principal, indicadores, anuncios y accesos rápidos relevantes para la navegación del sistema.
+                        </figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/03-documents-mvp.png" alt="Pagina de documentos con carga de archivo exitosa" />
+                        <figcaption>
+                            <strong>Evidencia 3. MVP de documentos en operación</strong>
+                            Se realizó una carga real del archivo de prueba <code>test-document.txt</code>; el documento quedó reflejado en el listado con sus acciones disponibles.
+                        </figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/04-github-branch.png" alt="Rama publicada en GitHub" />
+                        <figcaption>
+                            <strong>Evidencia 4. Rama de entrega publicada</strong>
+                            La rama <code>001-document-upload-and</code> quedó disponible en el repositorio remoto del usuario como soporte formal de la entrega.
+                        </figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/05-github-commits.png" alt="Historial de commits de la rama en GitHub" />
+                        <figcaption>
+                            <strong>Evidencia 5. Trazabilidad del proceso</strong>
+                            La secuencia de commits expone una estructura clara por fases: Spec Kit, constitución, especificación, planificación, tareas, MVP y ajustes posteriores.
+                        </figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section>
+                <div class="section-head">
+                    <div>
+                        <span class="section-label">Resultados</span>
+                        <h2>Resultados obtenidos</h2>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Area</th>
+                            <th>Resultado</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Artefactos spec-driven</td>
+                            <td>Se generaron constitución, especificación, plan, research, data model, quickstart, contrato HTTP y archivo de tareas.</td>
+                            <td><span class="chip ok">Completado</span></td>
+                        </tr>
+                        <tr>
+                            <td>MVP de documentos</td>
+                            <td>La aplicación permite cargar documentos con metadatos, listarlos, descargarlos y gestionarlos desde la pantalla de documentos.</td>
+                            <td><span class="chip ok">Completado</span></td>
+                        </tr>
+                        <tr>
+                            <td>Adaptacion de entorno</td>
+                            <td>La persistencia local se ejecutó con SQLite y almacenamiento local, manteniendo compatibilidad con el escenario offline del ejercicio.</td>
+                            <td><span class="chip ok">Resuelto</span></td>
+                        </tr>
+                        <tr>
+                            <td>Publicacion en GitHub</td>
+                            <td>La rama de trabajo fue publicada en el repositorio del usuario con historia organizada por fases.</td>
+                            <td><span class="chip ok">Publicado</span></td>
+                        </tr>
+                        <tr>
+                            <td>Extras posteriores</td>
+                            <td>La traduccion del frontend al espanol y ajustes del host quedaron separados del laboratorio base.</td>
+                            <td><span class="chip warn">Separado</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <div class="section-head">
+                    <div>
+                        <span class="section-label">Gestión de Incidencias</span>
+                        <h2>Complicaciones encontradas y resolución aplicada</h2>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Complicacion</th>
+                            <th>Impacto</th>
+                            <th>Resolucion aplicada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>El laboratorio esperaba un flujo GitHub importado y sincronizado por fases.</td>
+                            <td>El proceso no podía demostrarse literalmente con el remoto original de MicrosoftLearning.</td>
+                            <td>Se reconfiguró <code>origin</code> al repositorio del usuario y se reconstruyó la historia con commits separados y publicables.</td>
+                        </tr>
+                        <tr>
+                            <td>SQL Server LocalDB no estaba disponible en este entorno.</td>
+                            <td>La aplicación no podía ejecutarse como estaba prevista inicialmente.</td>
+                            <td>Se adaptó la configuración a SQLite y almacenamiento local en <code>AppData</code>.</td>
+                        </tr>
+                        <tr>
+                            <td>Fallo al subir documentos por validacion de rutas de almacenamiento.</td>
+                            <td>El MVP no permitía completar la carga de archivos.</td>
+                            <td>Se corrigió la normalización y validación del storage root en el servicio de archivos local.</td>
+                        </tr>
+                        <tr>
+                            <td>El ejecutable quedaba bloqueado por una instancia en ejecucion durante la compilacion.</td>
+                            <td>Los builds fallaban con <code>MSB3021</code> y <code>MSB3027</code>.</td>
+                            <td>Se detuvo el proceso activo antes de recompilar y validar el estado final.</td>
+                        </tr>
+                        <tr>
+                            <td>El push a GitHub fallaba por credenciales asociadas a otra cuenta.</td>
+                            <td>La rama no podía publicarse en el repositorio del usuario.</td>
+                            <td>Se renovaron las credenciales y se repitió el push hasta publicar correctamente la rama.</td>
+                        </tr>
+                        <tr>
+                            <td>Hubo cambios adicionales fuera del alcance base del laboratorio.</td>
+                            <td>Podían mezclarse con la evidencia principal del ejercicio.</td>
+                            <td>Se aislaron en un commit final dedicado a localización y ajustes visuales.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <div class="section-head">
+                    <div>
+                        <span class="section-label">Observaciones de Entrega</span>
+                        <h2>Aspectos relevantes para la revisión final</h2>
+                    </div>
+                </div>
+                <ul>
+                    <li>Rama entregada: <a href="https://github.com/vvelez-code/Costoso_Dashboard/tree/001-document-upload-and">001-document-upload-and</a>.</li>
+                    <li>Secuencia de commits publicada: Spec Kit, constitucion, especificacion, plan, tareas, MVP y extras posteriores.</li>
+                    <li>La evidencia visual incluida en este informe fue tomada sobre la aplicación y el repositorio reales, sin simulaciones gráficas.</li>
+                    <li>La compilación final fue correcta; permanecen advertencias no bloqueantes de paquetes <code>Microsoft.Identity.Web</code> y nullability preexistente en <code>TaskService.cs</code>.</li>
+                    <li>Los artefactos de runtime locales como <code>AppData</code> y el archivo de prueba usado para la evidencia no forman parte del valor funcional publicado en la rama.</li>
+                    <li>La entrega es consistente como implementación práctica del flujo spec-driven, aunque no replica literalmente cada automatismo del laboratorio oficial.</li>
+                </ul>
+                <div class="note-box">
+                    <strong>Lectura recomendada para la entrega:</strong>
+                    este informe debe presentarse como soporte de ejecución, trazabilidad y resolución de incidencias, no como sustituto de la revisión del código fuente y de la historia de commits publicada.
+                </div>
+            </section>
+
+            <section class="closing">
+                <div class="section-head">
+                    <div>
+                        <span class="section-label">Cierre</span>
+                        <h2>Conclusión ejecutiva</h2>
+                    </div>
+                </div>
+                <p>
+                    El ejercicio quedó resuelto mediante una combinación de documentación spec-driven, implementación funcional del MVP,
+                    validación manual y publicación en GitHub. La evidencia capturada demuestra tanto el proceso seguido como el resultado
+                    ejecutable obtenido. Las adaptaciones realizadas respondieron a limitaciones reales del entorno y se mantuvieron trazables
+                    en la historia de commits y en las capturas incorporadas en este documento.
+                </p>
+                <div class="signature">
+                    Documento preparado como soporte de entrega corporativa para revisión funcional, técnica y de trazabilidad.
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,117 +1,117 @@
 # ContosoDashboard
 
-The ContosoDashboard application is intended for TRAINING PURPOSES ONLY.
+La aplicación ContosoDashboard está destinada SOLO A FINES DE FORMACIÓN.
 
-The ContosoDashboard repository contains the starter code project for training that teaches Spec-Driven Development (SDD) using the GitHub Spec Kit. ContosoDashboard is a fictional application created solely for educational purposes.
+El repositorio ContosoDashboard contiene el proyecto base de entrenamiento para enseñar Spec-Driven Development (SDD) con GitHub Spec Kit. ContosoDashboard es una aplicación ficticia creada exclusivamente con fines educativos.
 
-- The project codebase is NOT intended for use in production environments.
-- The project architecture is NOT intended as a model for production applications.
-- The project is NOT actively maintained and may contain bugs or security vulnerabilities.
-- The project is provided "as-is" without warranties or support of any kind.
-- The project implements mock authentication and authorization for training purposes only.
-- The project does NOT implement cloud integration or external service dependencies (local only and offline to maximize training availability).
-- The project demonstrates good coding practices, simplified for a training context, with known and documented limitations.
+- El código del proyecto NO está destinado a ser usado en entornos de producción.
+- La arquitectura del proyecto NO está pensada como modelo directo para aplicaciones productivas.
+- El proyecto NO se mantiene activamente y puede contener errores o vulnerabilidades de seguridad.
+- El proyecto se proporciona "tal cual", sin garantías ni soporte de ningún tipo.
+- El proyecto implementa autenticación y autorización simuladas solo para entrenamiento.
+- El proyecto NO implementa integración con la nube ni dependencias de servicios externos (solo local y offline para maximizar la disponibilidad de formación).
+- El proyecto demuestra buenas prácticas de desarrollo, simplificadas para un contexto de entrenamiento, con limitaciones conocidas y documentadas.
 
-## 🔒 Security Features (Training Implementation)
+## 🔒 Características de seguridad (Implementación de formación)
 
-This application includes a **mock authentication system** designed for training without external dependencies:
+Esta aplicación incluye un **sistema de autenticación simulada** diseñado para entrenamiento sin dependencias externas:
 
-- ✅ Cookie-based authentication (8-hour sliding expiration)
-- ✅ Claims-based identity with user roles
-- ✅ Razor Pages for login/logout (proper HTTP request handling)
-- ✅ Custom authentication state provider for Blazor Server integration
-- ✅ Authorization enforcement on all protected pages (`[Authorize]` attribute)
-- ✅ Role-based access control (RBAC) with hierarchical permissions
-- ✅ Service-level security to prevent unauthorized data access
-- ✅ IDOR (Insecure Direct Object Reference) protection
-- ✅ Defense in depth (middleware, page attributes, service checks)
-- ✅ Security headers (CSP, X-Frame-Options, X-XSS-Protection, etc.)
-- ✅ Cookie security with sliding expiration
-- ✅ User isolation - each user sees only their authorized data
-- ✅ No external services required (suitable for offline training)
+- ✅ Autenticación basada en cookies (expiración deslizante de 8 horas)
+- ✅ Identidad basada en claims con roles de usuario
+- ✅ Razor Pages para login/logout (manejo correcto de solicitudes HTTP)
+- ✅ Authentication state provider personalizado para integración con Blazor Server
+- ✅ Aplicación de autorización en todas las páginas protegidas (atributo `[Authorize]`)
+- ✅ Control de acceso basado en roles (RBAC) con permisos jerárquicos
+- ✅ Seguridad a nivel de servicios para evitar acceso no autorizado a datos
+- ✅ Protección contra IDOR (Insecure Direct Object Reference)
+- ✅ Defensa en profundidad (middleware, atributos de página y verificaciones en servicios)
+- ✅ Cabeceras de seguridad (CSP, X-Frame-Options, X-XSS-Protection, etc.)
+- ✅ Seguridad de cookies con expiración deslizante
+- ✅ Aislamiento de usuarios: cada usuario ve solo sus datos autorizados
+- ✅ No requiere servicios externos (apto para entrenamiento offline)
 
-**Note**: The mock authentication is suitable for training only. Production deployments require proper identity providers with password hashing, MFA, OAuth 2.0/OpenID Connect, and compliance with security standards (WCAG 2.1, TLS encryption, audit logging).
+**Nota**: La autenticación simulada es adecuada solo para formación. Los despliegues en producción requieren proveedores de identidad reales con hash de contraseñas, MFA, OAuth 2.0/OpenID Connect y cumplimiento de estándares de seguridad (WCAG 2.1, cifrado TLS, auditoría).
 
-### Mock Login System
+### Sistema de inicio de sesión simulado
 
-**Available Users** (no password required - select from dropdown):
+**Usuarios disponibles** (no se requiere contraseña, seleccionar desde el desplegable):
 
-| Display Name | Email | Role | Department |
+| Nombre visible | Correo | Rol | Departamento |
 |-------------|-------|------|------------|
 | System Administrator | `admin@contoso.com` | Administrator | IT |
 | Camille Nicole | `camille.nicole@contoso.com` | Project Manager | Engineering |
 | Floris Kregel | `floris.kregel@contoso.com` | Team Lead | Engineering |
 | Ni Kang | `ni.kang@contoso.com` | Employee | Engineering |
 
-**Login Process:**
+**Proceso de inicio de sesión:**
 
-1. Navigate to `/login` (automatic redirect if not authenticated)
-2. Select a user from the dropdown
-3. Click "Login" - you'll be redirected to the dashboard as that user
+1. Navega a `/login` (redirige automáticamente si no estás autenticado)
+2. Selecciona un usuario del desplegable
+3. Haz clic en "Login" y serás redirigido al dashboard con ese usuario
 
-⚠️ **Important:** This mock authentication system is for **training only**. Production applications should use Azure AD, Identity Server, Auth0, or similar identity providers with proper password hashing, MFA, and OAuth 2.0/OpenID Connect.
+⚠️ **Importante:** Este sistema de autenticación simulada es solo para **formación**. Las aplicaciones de producción deben usar Azure AD, Identity Server, Auth0 u otros proveedores de identidad similares con hash de contraseñas, MFA y OAuth 2.0/OpenID Connect.
 
-## Overview
+## Descripción general
 
-ContosoDashboard is built using ASP.NET Core 8.0 with Blazor Server and provides a centralized platform for:
+ContosoDashboard está construido con ASP.NET Core 8.0 y Blazor Server, y ofrece una plataforma centralizada para:
 
-- Task management and tracking
-- Project oversight and collaboration
-- Team coordination
-- Notifications and announcements
-- User profile management
+- Gestión y seguimiento de tareas
+- Supervisión y colaboración en proyectos
+- Coordinación de equipos
+- Notificaciones y anuncios
+- Gestión del perfil de usuario
 
-## Features
+## Funcionalidades
 
-### ✅ Implemented Features
+### ✅ Funcionalidades implementadas
 
-- **Mock Authentication System**: User selection login, cookie-based auth, claims-based identity
-- **Authorization Enforcement**: `[Authorize]` attributes on all protected pages, role-based policies
-- **Dashboard Home Page**: Personalized dashboard with summary cards showing active tasks, due dates, projects, and notifications
-- **Task Management**: View, filter, sort, and update tasks with priority levels and status tracking
-- **Project Management**: Browse projects with completion percentages, team members, and status indicators
-- **Project Details**: Comprehensive project view with task list, team members, and project statistics
-- **Team Directory**: Browse team members by department with status, roles, and contact information
-- **Notifications Center**: View and manage all notifications with read/unread status and priority badges
-- **User Profile**: Update personal information, availability status, and notification preferences
-- **Service-Level Security**: Authorization checks prevent IDOR vulnerabilities
-- **Data Models**: Complete entity framework models for Users, Tasks, Projects, Notifications, and Announcements
-- **Business Services**: Service layer for all core functionality (Tasks, Projects, Users, Notifications, Dashboard)
-- **Database Context**: EF Core DbContext with relationships, indexes, and seed data
+- **Sistema de autenticación simulada**: login por selección de usuario, autenticación con cookies e identidad basada en claims
+- **Aplicación de autorización**: atributos `[Authorize]` en todas las páginas protegidas y políticas basadas en roles
+- **Página principal del dashboard**: tablero personalizado con tarjetas resumen de tareas activas, fechas límite, proyectos y notificaciones
+- **Gestión de tareas**: ver, filtrar, ordenar y actualizar tareas con prioridades y seguimiento de estado
+- **Gestión de proyectos**: explorar proyectos con porcentajes de avance, miembros del equipo e indicadores de estado
+- **Detalle de proyectos**: vista completa del proyecto con lista de tareas, miembros del equipo y estadísticas
+- **Directorio del equipo**: consultar miembros por departamento con estado, roles e información de contacto
+- **Centro de notificaciones**: ver y gestionar notificaciones con estado leído/no leído y prioridades
+- **Perfil de usuario**: actualizar información personal, disponibilidad y preferencias de notificación
+- **Seguridad a nivel de servicios**: verificaciones de autorización para prevenir vulnerabilidades IDOR
+- **Modelos de datos**: modelos completos de Entity Framework para usuarios, tareas, proyectos, notificaciones y anuncios
+- **Servicios de negocio**: capa de servicios para la funcionalidad principal (Tasks, Projects, Users, Notifications, Dashboard)
+- **Contexto de base de datos**: DbContext de EF Core con relaciones, índices y datos semilla
 
-### 🔧 Technical Stack
+### 🔧 Stack técnico
 
 - **Framework**: ASP.NET Core 8.0
 - **UI**: Blazor Server
-- **Database**: SQL Server LocalDB with Entity Framework Core
-- **Authentication**: Cookie-based mock authentication for training (Azure AD/Microsoft Entra ID ready)
-- **Authorization**: Claims-based identity with role-based access control
-- **Styling**: Bootstrap 5.3 with Bootstrap Icons
-- **Architecture**: Clean separation of concerns with Models, Services, Data, and Pages layers
-- **Security**: IDOR protection, service-level authorization, `[Authorize]` attributes
+- **Base de datos**: SQL Server LocalDB con Entity Framework Core
+- **Autenticación**: autenticación simulada con cookies para entrenamiento (preparado para Azure AD/Microsoft Entra ID)
+- **Autorización**: identidad basada en claims con control de acceso por roles
+- **Estilos**: Bootstrap 5.3 con Bootstrap Icons
+- **Arquitectura**: separación limpia de responsabilidades entre Models, Services, Data y Pages
+- **Seguridad**: protección IDOR, autorización a nivel de servicios y atributos `[Authorize]`
 
-## Architecture Principles
+## Principios de arquitectura
 
-### Offline-First with Cloud Migration Path
+### Offline-first con ruta de migración a la nube
 
-This training application follows an **offline-first architecture** with abstraction layers that enable seamless migration to Azure services:
+Esta aplicación de formación sigue una arquitectura **offline-first** con capas de abstracción que permiten una migración fluida a servicios de Azure:
 
-**Current Implementation (Training/Offline):**
-- **Database**: SQL Server LocalDB (offline development database)
-- **File Storage**: Local filesystem for any file-based features
-- **Authentication**: Cookie-based mock authentication
+**Implementación actual (Formación/Offline):**
+- **Base de datos**: SQL Server LocalDB (base de datos de desarrollo offline)
+- **Almacenamiento de archivos**: sistema de archivos local para funcionalidades basadas en archivos
+- **Autenticación**: autenticación simulada basada en cookies
 
-**Production Migration Path:**
-- **Database**: Azure SQL Database (replace connection string, no code changes)
-- **File Storage**: Azure Blob Storage (swap `IFileStorageService` implementation)
-- **Authentication**: Microsoft Entra ID (replace authentication middleware)
+**Ruta de migración a producción:**
+- **Base de datos**: Azure SQL Database (cambio de connection string sin tocar lógica de negocio)
+- **Almacenamiento de archivos**: Azure Blob Storage (sustituyendo la implementación de `IFileStorageService`)
+- **Autenticación**: Microsoft Entra ID (reemplazando middleware de autenticación)
 
-**Key Design Pattern - Infrastructure Abstraction:**
+**Patrón clave de diseño: Abstracción de infraestructura**
 
-All infrastructure dependencies use **interface abstractions** to enable switching between local and cloud implementations:
+Todas las dependencias de infraestructura usan **abstracciones mediante interfaces** para permitir cambiar entre implementaciones locales y cloud:
 
 ```csharp
-// Example: File storage abstraction
+// Ejemplo: abstracción de almacenamiento de archivos
 public interface IFileStorageService
 {
     Task<string> UploadAsync(Stream fileStream, string fileName, string contentType);
@@ -119,124 +119,124 @@ public interface IFileStorageService
     Task<Stream> DownloadAsync(string filePath);
 }
 
-// Training: LocalFileStorageService (uses System.IO)
-// Production: AzureBlobStorageService (uses Azure SDK)
-// Swap via dependency injection - no business logic changes required
+// Formación: LocalFileStorageService (usa System.IO)
+// Producción: AzureBlobStorageService (usa Azure SDK)
+// Intercambio vía inyección de dependencias, sin cambios en la lógica de negocio
 ```
 
-**Benefits of This Approach:**
-- Students learn proper abstraction patterns and dependency injection
-- Training works offline without Azure subscriptions or cloud costs
-- Migration to production requires only configuration and implementation swaps
-- Business logic remains unchanged during cloud migration
-- Demonstrates industry-standard separation of concerns
+**Beneficios de este enfoque:**
+- Los estudiantes aprenden patrones correctos de abstracción e inyección de dependencias
+- La formación funciona offline, sin suscripciones de Azure ni costes cloud
+- La migración a producción requiere solo cambios de configuración e implementación
+- La lógica de negocio permanece intacta durante la migración a la nube
+- Demuestra una separación de responsabilidades alineada con prácticas estándar de la industria
 
-**File upload best practice:** When implementing file uploads, generate unique file paths (using GUID) before database insertion to prevent duplicate key violations and orphaned records.
+**Buena práctica para carga de archivos:** al implementar uploads, genera rutas únicas de archivo (por ejemplo con GUID) antes de insertar en base de datos para evitar claves duplicadas y registros huérfanos.
 
-## Getting Started
+## Puesta en marcha
 
-### Prerequisites
+### Prerrequisitos
 
-- .NET 8.0 SDK or later
+- .NET 8.0 SDK o superior
 - SQL Server LocalDB
-- Visual Studio 2022 or Visual Studio Code
+- Visual Studio 2022 o Visual Studio Code
 
-### Quick Start
+### Inicio rápido
 
-1. **Navigate to the project directory**:
+1. **Navega al directorio del proyecto**:
 
    ```powershell
    cd ContosoDashboard
    ```
 
-2. **Run the application** (database will be created automatically):
+2. **Ejecuta la aplicación** (la base de datos se creará automáticamente):
 
    ```powershell
    dotnet run
    ```
 
-3. **Open your browser** to `http://localhost:5000`
+3. **Abre el navegador** en `http://localhost:5000`
 
-4. **Login** - Select any user from the dropdown (no password required)
+4. **Inicia sesión** seleccionando cualquier usuario del desplegable (no se requiere contraseña)
 
-The application automatically creates and seeds the database on first run with sample users, projects, tasks, and announcements.
+La aplicación crea y carga datos semilla automáticamente en el primer arranque, incluyendo usuarios, proyectos, tareas y anuncios de ejemplo.
 
-### Testing Security Features
+### Pruebas de características de seguridad
 
-#### Test 1: Authentication Required
+#### Prueba 1: Autenticación requerida
 
-- Open browser in incognito mode
-- Try to navigate to `https://localhost:xxxx/tasks`
-- Expected: Redirect to `/login`
+- Abre el navegador en modo incógnito
+- Intenta navegar a `https://localhost:xxxx/tasks`
+- Resultado esperado: redirección a `/login`
 
-#### Test 2: User Isolation
+#### Prueba 2: Aislamiento de usuario
 
-- Login as "Ni Kang"
-- Note the tasks and projects shown
-- Logout and login as "Floris Kregel"
-- Expected: Different tasks and projects displayed
+- Inicia sesión como "Ni Kang"
+- Observa las tareas y proyectos visibles
+- Cierra sesión e inicia como "Floris Kregel"
+- Resultado esperado: se muestran tareas y proyectos distintos
 
-#### Test 3: IDOR Protection
+#### Prueba 3: Protección IDOR
 
-- Login as "Ni Kang" and view a project (note the ID in URL)
-- Logout and login as "System Administrator"
-- Try to access the same project by URL
-- Expected: Access only if you're a member
+- Inicia sesión como "Ni Kang" y abre un proyecto (anota el ID en la URL)
+- Cierra sesión e inicia como "System Administrator"
+- Intenta acceder al mismo proyecto por URL
+- Resultado esperado: acceso solo si eres miembro del proyecto
 
-#### Test 4: Role-Based Features
+#### Prueba 4: Funcionalidades por rol
 
-- Login as different users to see varying levels of access
-- Employee: View assigned tasks, update status
-- Project Manager: Manage projects, assign tasks
-- Administrator: Full system access
+- Inicia sesión con distintos usuarios para ver niveles de acceso diferentes
+- Employee: ver tareas asignadas y actualizar estado
+- Project Manager: gestionar proyectos y asignar tareas
+- Administrator: acceso completo al sistema
 
-## Project Structure
+## Estructura del proyecto
 
 ```plaintext
 ContosoDashboard/
 ├── Data/
-│   └── ApplicationDbContext.cs      # EF Core database context
+│   └── ApplicationDbContext.cs      # Contexto de base de datos EF Core
 ├── Models/
-│   ├── User.cs                      # User entity with roles
-│   ├── TaskItem.cs                  # Task entity
-│   ├── Project.cs                   # Project entity
-│   ├── TaskComment.cs               # Task comments
-│   ├── Notification.cs              # User notifications
-│   ├── ProjectMember.cs             # Project team members
-│   └── Announcement.cs              # System announcements
+│   ├── User.cs                      # Entidad de usuario con roles
+│   ├── TaskItem.cs                  # Entidad de tarea
+│   ├── Project.cs                   # Entidad de proyecto
+│   ├── TaskComment.cs               # Comentarios de tarea
+│   ├── Notification.cs              # Notificaciones de usuario
+│   ├── ProjectMember.cs             # Miembros del equipo del proyecto
+│   └── Announcement.cs              # Anuncios del sistema
 ├── Services/
 │   ├── IUserService.cs / UserService.cs
 │   ├── ITaskService.cs / TaskService.cs
 │   ├── IProjectService.cs / ProjectService.cs
 │   ├── INotificationService.cs / NotificationService.cs
 │   ├── IDashboardService.cs / DashboardService.cs
-│   └── CustomAuthenticationStateProvider.cs  # Blazor Server auth integration
+│   └── CustomAuthenticationStateProvider.cs  # Integración de auth con Blazor Server
 ├── Pages/
-│   ├── Index.razor                  # Dashboard home page
-│   ├── Login.cshtml / Login.cshtml.cs  # Mock authentication login (Razor Page)
-│   ├── Logout.cshtml / Logout.cshtml.cs  # Logout handler (Razor Page)
-│   ├── Tasks.razor                  # Task list and management
-│   ├── Projects.razor               # Project list view
-│   ├── ProjectDetails.razor         # Individual project details
-│   ├── Team.razor                   # Team member directory
-│   ├── Notifications.razor          # Notification center
-│   ├── Profile.razor                # User profile page
-│   └── _Host.cshtml                 # Blazor Server host page
+│   ├── Index.razor                  # Página principal del dashboard
+│   ├── Login.cshtml / Login.cshtml.cs  # Login simulado (Razor Page)
+│   ├── Logout.cshtml / Logout.cshtml.cs  # Cierre de sesión (Razor Page)
+│   ├── Tasks.razor                  # Lista y gestión de tareas
+│   ├── Projects.razor               # Vista de proyectos
+│   ├── ProjectDetails.razor         # Detalle individual de proyecto
+│   ├── Team.razor                   # Directorio de miembros del equipo
+│   ├── Notifications.razor          # Centro de notificaciones
+│   ├── Profile.razor                # Perfil de usuario
+│   └── _Host.cshtml                 # Host page de Blazor Server
 ├── Shared/
-│   ├── MainLayout.razor             # Main layout template
-│   └── NavMenu.razor                # Navigation sidebar
+│   ├── MainLayout.razor             # Plantilla de layout principal
+│   └── NavMenu.razor                # Menú lateral de navegación
 ├── wwwroot/
-│   └── css/site.css                 # Custom styles
-├── Program.cs                       # Application entry point
-├── appsettings.json                 # Configuration
-└── ContosoDashboard.csproj          # Project file
+│   └── css/site.css                 # Estilos personalizados
+├── Program.cs                       # Punto de entrada de la aplicación
+├── appsettings.json                 # Configuración
+└── ContosoDashboard.csproj          # Archivo del proyecto
 ```
 
-## Configuration
+## Configuración
 
-### Database Connection
+### Conexión a base de datos
 
-The default connection string in `appsettings.json` uses SQL Server LocalDB:
+La cadena de conexión por defecto en `appsettings.json` usa SQL Server LocalDB:
 
 ```json
 "ConnectionStrings": {
@@ -244,160 +244,160 @@ The default connection string in `appsettings.json` uses SQL Server LocalDB:
 }
 ```
 
-Update this if using a different SQL Server instance.
+Actualiza esta configuración si usas otra instancia de SQL Server.
 
-### Production Authentication Guidance
+### Guía de autenticación para producción
 
-This training application uses mock authentication. For production applications, you would need to:
+Esta aplicación de formación usa autenticación simulada. Para un entorno productivo, sería necesario:
 
-- Implement proper identity providers (Azure AD, Identity Server, Auth0)
-- Add password hashing and salting (e.g., bcrypt, PBKDF2)
-- Enable multi-factor authentication (MFA)
-- Implement OAuth 2.0/OpenID Connect protocols
-- Add rate limiting and account lockout policies
-- Implement comprehensive audit logging
-- Use secure session management with idle timeouts
-- Implement password complexity requirements and rotation policies
+- Implementar proveedores de identidad adecuados (Azure AD, Identity Server, Auth0)
+- Añadir hash y salting de contraseñas (por ejemplo bcrypt o PBKDF2)
+- Habilitar autenticación multifactor (MFA)
+- Implementar OAuth 2.0/OpenID Connect
+- Añadir rate limiting y políticas de bloqueo de cuenta
+- Implementar auditoría completa
+- Usar gestión de sesión segura con expiración por inactividad
+- Implementar políticas de complejidad y rotación de contraseñas
 
-See [Microsoft's ASP.NET Core Security documentation](https://docs.microsoft.com/aspnet/core/security/) for production implementation guidance.
+Consulta la [documentación de seguridad de ASP.NET Core de Microsoft](https://docs.microsoft.com/aspnet/core/security/) para orientación de producción.
 
-### User Roles
+### Roles de usuario
 
-The application supports four role levels with hierarchical permissions:
+La aplicación soporta cuatro niveles de rol con permisos jerárquicos:
 
-- **Employee**: View and update assigned tasks, view projects where member, manage own profile
-- **TeamLead**: All Employee permissions plus view team member activities
-- **ProjectManager**: All TeamLead permissions plus create/manage projects, assign tasks
-- **Administrator**: Full system access including all administrative functions
+- **Employee**: ver y actualizar tareas asignadas, ver proyectos donde sea miembro y gestionar su propio perfil
+- **TeamLead**: todos los permisos de Employee más visibilidad de actividad del equipo
+- **ProjectManager**: todos los permisos de TeamLead más crear y gestionar proyectos, y asignar tareas
+- **Administrator**: acceso completo al sistema, incluidas funciones administrativas
 
-## Sample Data
+## Datos de ejemplo
 
-The application includes pre-seeded data for testing:
+La aplicación incluye datos precargados para pruebas:
 
-**Users** (all available for mock login):
+**Usuarios** (todos disponibles para login simulado):
 
-- `admin@contoso.com` - System Administrator (Administrator role)
-- `camille.nicole@contoso.com` - Camille Nicole (Project Manager role)
-- `floris.kregel@contoso.com` - Floris Kregel (Team Lead role)
-- `ni.kang@contoso.com` - Ni Kang (Employee role)
+- `admin@contoso.com` - System Administrator (rol Administrator)
+- `camille.nicole@contoso.com` - Camille Nicole (rol Project Manager)
+- `floris.kregel@contoso.com` - Floris Kregel (rol Team Lead)
+- `ni.kang@contoso.com` - Ni Kang (rol Employee)
 
-**Project**:
+**Proyecto**:
 
-- "ContosoDashboard Development" with 3 sample tasks in various states
+- "ContosoDashboard Development" con 3 tareas de ejemplo en distintos estados
 
-## Application Pages
+## Páginas de la aplicación
 
-| Page | Route | Description | Auth Required |
+| Página | Ruta | Descripción | Requiere autenticación |
 |------|-------|-------------|---------------|
-| Login | `/login` | User selection for mock auth | No |
-| Dashboard | `/` | Summary, announcements, quick actions | Yes |
-| Tasks | `/tasks` | View and manage your tasks | Yes |
-| Projects | `/projects` | View your projects | Yes |
-| Project Details | `/projects/{id}` | Detailed project view | Yes (member only) |
-| Team | `/team` | View team members | Yes |
-| Notifications | `/notifications` | Manage notifications | Yes |
-| Profile | `/profile` | Edit your profile | Yes |
-| Logout | `/logout` | End session and clear cookies | Yes |
+| Login | `/login` | Selección de usuario para autenticación simulada | No |
+| Dashboard | `/` | Resumen, anuncios y acciones rápidas | Sí |
+| Tasks | `/tasks` | Ver y gestionar tus tareas | Sí |
+| Projects | `/projects` | Ver tus proyectos | Sí |
+| Project Details | `/projects/{id}` | Vista detallada del proyecto | Sí (solo miembros) |
+| Team | `/team` | Ver miembros del equipo | Sí |
+| Notifications | `/notifications` | Gestionar notificaciones | Sí |
+| Profile | `/profile` | Editar tu perfil | Sí |
+| Logout | `/logout` | Cerrar sesión y limpiar cookies | Sí |
 
-## Key Functionalities
+## Funcionalidades clave
 
-### Dashboard (Home Page)
+### Dashboard (Página principal)
 
-- Summary cards with real-time metrics
-- Active announcements display
-- Quick action links
-- Recent notifications feed
+- Tarjetas resumen con métricas en tiempo real
+- Visualización de anuncios activos
+- Enlaces de acción rápida
+- Flujo de notificaciones recientes
 
-### Task Management
+### Gestión de tareas
 
-- Filter by status, priority, and project
-- Quick status updates via dropdown
-- Priority-based color coding
-- Overdue task highlighting
+- Filtrar por estado, prioridad y proyecto
+- Actualización rápida del estado desde desplegable
+- Codificación visual por prioridad
+- Resaltado de tareas vencidas
 
-### Project Management
+### Gestión de proyectos
 
-- Project cards with progress bars
-- Completion percentage calculation
-- Team member visibility
-- Status badges
+- Tarjetas de proyecto con barras de progreso
+- Cálculo del porcentaje de finalización
+- Visibilidad de miembros del equipo
+- Insignias de estado
 
-### User Profile
+### Perfil de usuario
 
-- Profile information editing
-- Availability status management
-- Notification preferences
-- Display initials when no photo is set
+- Edición de información del perfil
+- Gestión del estado de disponibilidad
+- Preferencias de notificación
+- Visualización de iniciales cuando no hay foto
 
-## Troubleshooting
+## Solución de problemas
 
-### Can't Login
+### No puedo iniciar sesión
 
-- Ensure database is created (run `dotnet run` to auto-create)
-- Check that seeded users exist in database
-- Clear browser cookies and try again
+- Asegúrate de que la base de datos exista (ejecuta `dotnet run` para crearla automáticamente)
+- Comprueba que los usuarios semilla existan en la base de datos
+- Borra las cookies del navegador e inténtalo de nuevo
 
-### Redirected to Login After Login
+### Me redirige al login después de iniciar sesión
 
-- Check browser cookies are enabled
-- Clear browser cache and cookies
-- Try incognito/private mode
+- Verifica que las cookies del navegador estén habilitadas
+- Borra caché y cookies del navegador
+- Prueba en modo incógnito o privado
 
-### Can't Access a Page
+### No puedo acceder a una página
 
-- Verify you're logged in (user name shown in top-right)
-- Check if your role has permission for that resource
-- Verify you're a member of the project/task you're trying to access
+- Verifica que hayas iniciado sesión (el nombre de usuario aparece en la parte superior)
+- Comprueba si tu rol tiene permiso para ese recurso
+- Verifica que seas miembro del proyecto o tarea que intentas abrir
 
-### Database Issues
+### Problemas con la base de datos
 
-**Option 1: Recreate via LocalDB**
+**Opción 1: recrear vía LocalDB**
 
 ```powershell
 sqllocaldb stop mssqllocaldb
 sqllocaldb delete mssqllocaldb
-# Then run the application - database will be recreated automatically
+# Después ejecuta la aplicación: la base de datos se recreará automáticamente
 ```
 
-**Option 2: Using EF Tools**
+**Opción 2: usar EF Tools**
 
-- Delete database: `dotnet ef database drop --force`
-- Recreate: Run application (auto-creates with seed data)
+- Eliminar base de datos: `dotnet ef database drop --force`
+- Recrear: ejecutar la aplicación (se crea automáticamente con datos semilla)
 
-**Note**: The application uses `EnsureCreated()` for development, so just running `dotnet run` will automatically create and seed the database if it doesn't exist.
+**Nota**: La aplicación usa `EnsureCreated()` en desarrollo, por lo que ejecutar `dotnet run` crea y siembra la base de datos automáticamente si no existe.
 
-## Security Concepts and Patterns
+## Conceptos y patrones de seguridad
 
-This training application demonstrates the following security concepts and patterns:
+Esta aplicación de formación demuestra los siguientes conceptos y patrones de seguridad:
 
-1. **Authentication Patterns** - How to implement and configure authentication
-2. **Authorization Enforcement** - Using attributes and policies
-3. **Claims-Based Identity** - Working with user claims
-4. **IDOR Prevention** - Service-level authorization checks
-5. **Security Best Practices** - Defense in depth, least privilege
-6. **ASP.NET Core Security** - Industry-standard patterns and middleware
+1. **Patrones de autenticación**: cómo implementar y configurar autenticación
+2. **Aplicación de autorización**: uso de atributos y políticas
+3. **Identidad basada en claims**: trabajo con claims de usuario
+4. **Prevención de IDOR**: verificaciones de autorización a nivel de servicio
+5. **Buenas prácticas de seguridad**: defensa en profundidad y mínimo privilegio
+6. **Seguridad en ASP.NET Core**: patrones y middleware estándar de la industria
 
-## Known Limitations (Training Context)
+## Limitaciones conocidas (Contexto de formación)
 
-This is a **training application**, not production code. Known limitations include:
+Esta es una **aplicación de entrenamiento**, no código de producción. Entre sus limitaciones conocidas están:
 
-- **Mock authentication**: No real passwords - anyone can select any user account
-- **No rate limiting**: Vulnerable to brute force attacks and denial of service
-- **No audit logging**: Security events (login, failed auth, data changes) are not logged
-- **Simplified input validation**: Production apps need more comprehensive validation
-- **No session timeout warnings**: Users aren't warned before session expiration
-- **CSP includes unsafe directives**: `'unsafe-inline'` and `'unsafe-eval'` required for Blazor Server but not ideal for security
-- **No email verification**: User emails are not validated
-- **No account lockout**: Failed login attempts don't trigger account locks
+- **Autenticación simulada**: no hay contraseñas reales; cualquier persona puede seleccionar cualquier cuenta
+- **Sin rate limiting**: vulnerable a ataques de fuerza bruta y denegación de servicio
+- **Sin auditoría**: los eventos de seguridad (login, fallos de autenticación, cambios de datos) no se registran
+- **Validación simplificada de entrada**: producción requiere validaciones más completas
+- **Sin avisos de expiración de sesión**: el usuario no recibe aviso antes de que expire la sesión
+- **CSP con directivas inseguras**: `'unsafe-inline'` y `'unsafe-eval'` son necesarias para Blazor Server, pero no son ideales desde el punto de vista de seguridad
+- **Sin verificación de correo**: los correos de usuario no se validan
+- **Sin bloqueo de cuenta**: los intentos fallidos no generan bloqueo de cuentas
 
-These limitations are **intentional** for training purposes to keep the application simple and self-contained. Production applications must address all of these security concerns.
+Estas limitaciones son **intencionales** para mantener la aplicación simple y autocontenida en un contexto de entrenamiento. Las aplicaciones productivas deben resolverlas todas.
 
-## Code Quality Features
+## Características de calidad de código
 
-The application demonstrates good coding practices:
+La aplicación demuestra buenas prácticas de desarrollo:
 
-- Database indexes on frequently queried fields for performance
-- Async/await pattern throughout for non-blocking operations
-- Entity Framework Core with eager loading (`.Include()`) to prevent N+1 query problems
-- Clean separation of concerns (Models, Services, Data, Pages)
-- Dependency injection for loose coupling and testability
+- Índices de base de datos en campos consultados con frecuencia para rendimiento
+- Patrón async/await en toda la solución para operaciones no bloqueantes
+- Entity Framework Core con eager loading (`.Include()`) para evitar problemas N+1
+- Separación clara de responsabilidades (Models, Services, Data, Pages)
+- Inyección de dependencias para bajo acoplamiento y mayor testabilidad
