@@ -7,22 +7,22 @@
 @inject INotificationService NotificationService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-<PageTitle>Notifications - ContosoDashboard</PageTitle>
+<PageTitle>Notificaciones - ContosoDashboard</PageTitle>
 
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col">
-            <h1>Notifications</h1>
+            <h1>Notificaciones</h1>
         </div>
     </div>
 
     @if (notifications == null)
     {
-        <p><em>Loading...</em></p>
+        <p><em>Cargando...</em></p>
     }
     else if (!notifications.Any())
     {
-        <div class="alert alert-info">No notifications to display.</div>
+        <div class="alert alert-info">No hay notificaciones para mostrar.</div>
     }
     else
     {
@@ -37,9 +37,9 @@
                                     <div class="d-flex align-items-center mb-1">
                                         <h6 class="mb-0 me-2">@notification.Title</h6>
                                         <span class="badge bg-@GetPriorityColor(notification.Priority)">
-                                            @notification.Priority
+                                            @GetPriorityText(notification.Priority)
                                         </span>
-                                        <span class="badge bg-secondary ms-2">@notification.Type</span>
+                                        <span class="badge bg-secondary ms-2">@GetTypeText(notification.Type)</span>
                                     </div>
                                     <p class="mb-1">@notification.Message</p>
                                     <small class="text-muted">@GetRelativeTime(notification.CreatedDate)</small>
@@ -48,7 +48,7 @@
                                 {
                                     <button class="btn btn-sm btn-outline-primary ms-3" 
                                             @onclick="() => MarkAsRead(notification.NotificationId)">
-                                        <i class="bi bi-check"></i> Mark as Read
+                                        <i class="bi bi-check"></i> Marcar como leida
                                     </button>
                                 }
                             </div>
@@ -60,16 +60,16 @@
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title">Summary</h5>
+                        <h5 class="card-title">Resumen</h5>
                         <p class="card-text">
-                            <strong>Total Notifications:</strong> @notifications.Count<br />
-                            <strong>Unread:</strong> @notifications.Count(n => !n.IsRead)<br />
-                            <strong>Read:</strong> @notifications.Count(n => n.IsRead)
+                            <strong>Total:</strong> @notifications.Count<br />
+                            <strong>No leidas:</strong> @notifications.Count(n => !n.IsRead)<br />
+                            <strong>Leidas:</strong> @notifications.Count(n => n.IsRead)
                         </p>
                         @if (notifications.Any(n => !n.IsRead))
                         {
                             <button class="btn btn-primary btn-sm" @onclick="MarkAllAsRead">
-                                Mark All as Read
+                                Marcar todas como leidas
                             </button>
                         }
                     </div>
@@ -137,19 +137,45 @@
         };
     }
 
+    private static string GetPriorityText(NotificationPriority priority)
+    {
+        return priority switch
+        {
+            NotificationPriority.Urgent => "Urgente",
+            NotificationPriority.Important => "Importante",
+            NotificationPriority.Informational => "Informativa",
+            _ => priority.ToString()
+        };
+    }
+
+    private static string GetTypeText(NotificationType type)
+    {
+        return type switch
+        {
+            NotificationType.TaskAssignment => "Asignacion de tarea",
+            NotificationType.TaskUpdate => "Actualizacion de tarea",
+            NotificationType.TaskDueSoon => "Tarea proxima a vencer",
+            NotificationType.TaskCompleted => "Tarea completada",
+            NotificationType.TaskComment => "Comentario en tarea",
+            NotificationType.ProjectUpdate => "Actualizacion del proyecto",
+            NotificationType.SystemAnnouncement => "Anuncio del sistema",
+            _ => type.ToString()
+        };
+    }
+
     private string GetRelativeTime(DateTime dateTime)
     {
         var timeSpan = DateTime.UtcNow - dateTime;
 
         if (timeSpan.TotalMinutes < 1)
-            return "Just now";
+            return "Justo ahora";
         if (timeSpan.TotalMinutes < 60)
-            return $"{(int)timeSpan.TotalMinutes} min ago";
+            return $"hace {(int)timeSpan.TotalMinutes} min";
         if (timeSpan.TotalHours < 24)
-            return $"{(int)timeSpan.TotalHours} hours ago";
+            return $"hace {(int)timeSpan.TotalHours} horas";
         if (timeSpan.TotalDays < 7)
-            return $"{(int)timeSpan.TotalDays} days ago";
+            return $"hace {(int)timeSpan.TotalDays} dias";
 
-        return dateTime.ToString("MMM dd, yyyy");
+        return dateTime.ToLocalTime().ToString("dd MMM yyyy");
     }
 }

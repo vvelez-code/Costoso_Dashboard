@@ -16,9 +16,9 @@
                     {
                         <div class="container mt-5">
                             <div class="alert alert-danger">
-                                <h4>Access Denied</h4>
-                                <p>You do not have permission to access this page.</p>
-                                <a href="/" class="btn btn-primary">Go to Home</a>
+                                <h4>Acceso denegado</h4>
+                                <p>No tienes permiso para acceder a esta pagina.</p>
+                                <a href="/" class="btn btn-primary">Ir al inicio</a>
                             </div>
                         </div>
                     }
@@ -27,13 +27,13 @@
             <FocusOnNavigate RouteData="@routeData" Selector="h1" />
         </Found>
         <NotFound>
-            <PageTitle>Not found</PageTitle>
+            <PageTitle>No encontrado</PageTitle>
             <LayoutView Layout="@typeof(MainLayout)">
                 <div class="container mt-5">
                     <div class="alert alert-warning">
-                        <h4>Page not found</h4>
-                        <p>Sorry, there's nothing at this address.</p>
-                        <a href="/" class="btn btn-primary">Go to Home</a>
+                        <h4>Pagina no encontrada</h4>
+                        <p>Lo sentimos, no hay nada en esta direccion.</p>
+                        <a href="/" class="btn btn-primary">Ir al inicio</a>
                     </div>
                 </div>
             </LayoutView>

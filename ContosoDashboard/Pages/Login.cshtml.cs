@@ -36,7 +36,7 @@ namespace ContosoDashboard.Pages
             if (selectedUserId == 0)
             {
                 Console.WriteLine("Login POST: No user selected");
-                ErrorMessage = "Please select a user";
+                ErrorMessage = "Selecciona un usuario";
                 return Page();
             }
 
@@ -45,7 +45,7 @@ namespace ContosoDashboard.Pages
             if (user == null)
             {
                 Console.WriteLine($"Login POST: User {selectedUserId} not found");
-                ErrorMessage = "User not found";
+                ErrorMessage = "Usuario no encontrado";
                 return Page();
             }
 
@@ -59,7 +59,9 @@ namespace ContosoDashboard.Pages
                     new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
                     new Claim(ClaimTypes.Name, user.DisplayName),
                     new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Role, user.Role.ToString())
+                    new Claim(ClaimTypes.Role, user.Role.ToString()),
+                    new Claim(ClaimTypes.GivenName, user.DisplayName),
+                    new Claim("department", user.Department ?? string.Empty)
                 };
 
                 var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -88,9 +90,21 @@ namespace ContosoDashboard.Pages
                 // Log the actual error but show generic message to user
                 Console.WriteLine($"Login error: {ex.Message}");
                 Console.WriteLine($"Login error stack: {ex.StackTrace}");
-                ErrorMessage = "Login failed. Please try again.";
+                ErrorMessage = "No se pudo iniciar sesion. Intentalo de nuevo.";
                 return Page();
             }
+        }
+
+        public string GetRoleLabel(UserRole role)
+        {
+            return role switch
+            {
+                UserRole.Employee => "Empleado",
+                UserRole.TeamLead => "Lider de equipo",
+                UserRole.ProjectManager => "Jefe de proyecto",
+                UserRole.Administrator => "Administrador",
+                _ => role.ToString()
+            };
         }
     }
 }

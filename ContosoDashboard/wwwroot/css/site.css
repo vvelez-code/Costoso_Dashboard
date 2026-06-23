@@ -164,3 +164,12 @@ main {
 .content {
     padding-top: 1.1rem;
 }
+
+.document-card {
+    border: 1px solid #dbe4f0;
+    box-shadow: 0 10px 30px rgba(0, 48, 87, 0.06);
+}
+
+.document-card .card-header {
+    background: linear-gradient(135deg, #f4f9ff 0%, #e7f1fb 100%);
+}

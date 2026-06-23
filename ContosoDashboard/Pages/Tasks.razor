@@ -7,16 +7,16 @@
 @inject ITaskService TaskService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-<PageTitle>My Tasks - ContosoDashboard</PageTitle>
+<PageTitle>Mis tareas - ContosoDashboard</PageTitle>
 
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col">
-            <h1>My Tasks</h1>
+            <h1>Mis tareas</h1>
         </div>
         <div class="col-auto">
             <button class="btn btn-primary" @onclick="ShowCreateTaskModal">
-                <i class="bi bi-plus-circle"></i> New Task
+                <i class="bi bi-plus-circle"></i> Nueva tarea
             </button>
         </div>
     </div>
@@ -24,28 +24,28 @@
     <!-- Filters -->
     <div class="row mb-4">
         <div class="col-md-3">
-            <label>Status</label>
+            <label>Estado</label>
             <select class="form-select" @bind="filterStatus">
-                <option value="">All</option>
-                <option value="@Models.TaskStatus.NotStarted">Not Started</option>
-                <option value="@Models.TaskStatus.InProgress">In Progress</option>
-                <option value="@Models.TaskStatus.Completed">Completed</option>
+                <option value="">Todas</option>
+                <option value="@Models.TaskStatus.NotStarted">No iniciada</option>
+                <option value="@Models.TaskStatus.InProgress">En progreso</option>
+                <option value="@Models.TaskStatus.Completed">Completada</option>
             </select>
         </div>
         <div class="col-md-3">
-            <label>Priority</label>
+            <label>Prioridad</label>
             <select class="form-select" @bind="filterPriority">
-                <option value="">All</option>
-                <option value="@TaskPriority.Low">Low</option>
-                <option value="@TaskPriority.Medium">Medium</option>
-                <option value="@TaskPriority.High">High</option>
-                <option value="@TaskPriority.Critical">Critical</option>
+                <option value="">Todas</option>
+                <option value="@TaskPriority.Low">Baja</option>
+                <option value="@TaskPriority.Medium">Media</option>
+                <option value="@TaskPriority.High">Alta</option>
+                <option value="@TaskPriority.Critical">Critica</option>
             </select>
         </div>
         <div class="col-md-3">
             <label>&nbsp;</label>
             <button class="btn btn-secondary d-block w-100" @onclick="ApplyFilters">
-                Apply Filters
+                Aplicar filtros
             </button>
         </div>
     </div>
@@ -53,11 +53,11 @@
     <!-- Tasks List -->
     @if (tasks == null)
     {
-        <p><em>Loading...</em></p>
+        <p><em>Cargando...</em></p>
     }
     else if (!tasks.Any())
     {
-        <div class="alert alert-info">No tasks found.</div>
+        <div class="alert alert-info">No se encontraron tareas.</div>
     }
     else
     {
@@ -65,12 +65,12 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Title</th>
-                        <th>Priority</th>
-                        <th>Status</th>
-                        <th>Due Date</th>
-                        <th>Project</th>
-                        <th>Actions</th>
+                        <th>Titulo</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                        <th>Fecha limite</th>
+                        <th>Proyecto</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -87,16 +87,16 @@
                             </td>
                             <td>
                                 <span class="badge bg-@GetPriorityColor(task.Priority)">
-                                    @task.Priority
+                                    @GetPriorityText(task.Priority)
                                 </span>
                             </td>
                             <td>
                                 <select class="form-select form-select-sm" 
                                         value="@task.Status" 
                                         @onchange="@(e => UpdateTaskStatus(task.TaskId, Enum.Parse<Models.TaskStatus>(e.Value?.ToString() ?? "NotStarted")))">
-                                    <option value="@Models.TaskStatus.NotStarted">Not Started</option>
-                                    <option value="@Models.TaskStatus.InProgress">In Progress</option>
-                                    <option value="@Models.TaskStatus.Completed">Completed</option>
+                                    <option value="@Models.TaskStatus.NotStarted">No iniciada</option>
+                                    <option value="@Models.TaskStatus.InProgress">En progreso</option>
+                                    <option value="@Models.TaskStatus.Completed">Completada</option>
                                 </select>
                             </td>
                             <td>
@@ -109,7 +109,7 @@
                                 }
                                 else
                                 {
-                                    <span class="text-muted">No due date</span>
+                                    <span class="text-muted">Sin fecha limite</span>
                                 }
                             </td>
                             <td>
@@ -199,6 +199,18 @@
             TaskPriority.Medium => "info",
             TaskPriority.Low => "secondary",
             _ => "secondary"
+        };
+    }
+
+    private static string GetPriorityText(TaskPriority priority)
+    {
+        return priority switch
+        {
+            TaskPriority.Low => "Baja",
+            TaskPriority.Medium => "Media",
+            TaskPriority.High => "Alta",
+            TaskPriority.Critical => "Critica",
+            _ => priority.ToString()
         };
     }
 }
