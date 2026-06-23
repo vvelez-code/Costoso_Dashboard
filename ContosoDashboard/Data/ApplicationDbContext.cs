@@ -17,6 +17,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<Notification> Notifications { get; set; } = null!;
     public DbSet<ProjectMember> ProjectMembers { get; set; } = null!;
     public DbSet<Announcement> Announcements { get; set; } = null!;
+    public DbSet<Document> Documents { get; set; } = null!;
+    public DbSet<DocumentShare> DocumentShares { get; set; } = null!;
+    public DbSet<DocumentActivity> DocumentActivities { get; set; } = null!;
+    public DbSet<TaskDocumentLink> TaskDocumentLinks { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,6 +45,66 @@ public class ApplicationDbContext : DbContext
             .HasForeignKey(p => p.ProjectManagerId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.UploadedDocuments)
+            .WithOne(d => d.UploadedByUser)
+            .HasForeignKey(d => d.UploadedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.SharedDocuments)
+            .WithOne(ds => ds.SharedWithUser)
+            .HasForeignKey(ds => ds.SharedWithUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.GrantedDocumentShares)
+            .WithOne(ds => ds.SharedByUser)
+            .HasForeignKey(ds => ds.SharedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.DocumentActivities)
+            .WithOne(da => da.User)
+            .HasForeignKey(da => da.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.LinkedDocuments)
+            .WithOne(tdl => tdl.LinkedByUser)
+            .HasForeignKey(tdl => tdl.LinkedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Project>()
+            .HasMany(p => p.Documents)
+            .WithOne(d => d.Project)
+            .HasForeignKey(d => d.ProjectId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Document>()
+            .HasMany(d => d.Shares)
+            .WithOne(ds => ds.Document)
+            .HasForeignKey(ds => ds.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Document>()
+            .HasMany(d => d.Activities)
+            .WithOne(da => da.Document)
+            .HasForeignKey(da => da.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Document>()
+            .HasMany(d => d.TaskLinks)
+            .WithOne(tdl => tdl.Document)
+            .HasForeignKey(tdl => tdl.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<TaskItem>()
+            .HasMany(t => t.DocumentLinks)
+            .WithOne(tdl => tdl.Task)
+            .HasForeignKey(tdl => tdl.TaskId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         // Configure indexes for performance
         modelBuilder.Entity<TaskItem>()
             .HasIndex(t => t.AssignedUserId);
@@ -59,6 +123,33 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<Notification>()
             .HasIndex(n => new { n.UserId, n.IsRead });
+
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => d.UploadedByUserId);
+
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => d.ProjectId);
+
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => d.Category);
+
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => d.UploadDateUtc);
+
+        modelBuilder.Entity<Document>()
+            .HasIndex(d => d.FilePath)
+            .IsUnique();
+
+        modelBuilder.Entity<DocumentShare>()
+            .HasIndex(ds => new { ds.DocumentId, ds.SharedWithUserId })
+            .IsUnique();
+
+        modelBuilder.Entity<DocumentActivity>()
+            .HasIndex(da => new { da.DocumentId, da.OccurredAtUtc });
+
+        modelBuilder.Entity<TaskDocumentLink>()
+            .HasIndex(tdl => new { tdl.TaskId, tdl.DocumentId })
+            .IsUnique();
 
         modelBuilder.Entity<User>()
             .HasIndex(u => u.Email)
@@ -90,8 +181,8 @@ public class ApplicationDbContext : DbContext
                 UserId = 2,
                 Email = "camille.nicole@contoso.com",
                 DisplayName = "Camille Nicole",
-                Department = "Engineering",
-                JobTitle = "Project Manager",
+                Department = "Ingenieria",
+                JobTitle = "Jefe de proyecto",
                 Role = UserRole.ProjectManager,
                 AvailabilityStatus = AvailabilityStatus.Available,
                 CreatedDate = DateTime.UtcNow,
@@ -103,8 +194,8 @@ public class ApplicationDbContext : DbContext
                 UserId = 3,
                 Email = "floris.kregel@contoso.com",
                 DisplayName = "Floris Kregel",
-                Department = "Engineering",
-                JobTitle = "Team Lead",
+                Department = "Ingenieria",
+                JobTitle = "Lider de equipo",
                 Role = UserRole.TeamLead,
                 AvailabilityStatus = AvailabilityStatus.Available,
                 CreatedDate = DateTime.UtcNow,
@@ -116,8 +207,8 @@ public class ApplicationDbContext : DbContext
                 UserId = 4,
                 Email = "ni.kang@contoso.com",
                 DisplayName = "Ni Kang",
-                Department = "Engineering",
-                JobTitle = "Software Engineer",
+                Department = "Ingenieria",
+                JobTitle = "Ingeniero de software",
                 Role = UserRole.Employee,
                 AvailabilityStatus = AvailabilityStatus.Available,
                 CreatedDate = DateTime.UtcNow,
@@ -131,8 +222,8 @@ public class ApplicationDbContext : DbContext
             new Project
             {
                 ProjectId = 1,
-                Name = "ContosoDashboard Development",
-                Description = "Internal employee productivity dashboard",
+                Name = "Desarrollo de ContosoDashboard",
+                Description = "Panel interno de productividad para empleados",
                 ProjectManagerId = 2,
                 StartDate = DateTime.UtcNow.AddDays(-30),
                 TargetCompletionDate = DateTime.UtcNow.AddDays(60),
@@ -147,8 +238,8 @@ public class ApplicationDbContext : DbContext
             new TaskItem
             {
                 TaskId = 1,
-                Title = "Design database schema",
-                Description = "Create entity relationship diagram and database design",
+                Title = "Disenar el esquema de base de datos",
+                Description = "Crear el diagrama de relaciones entre entidades y el diseno de la base de datos",
                 Priority = TaskPriority.High,
                 Status = Models.TaskStatus.Completed,
                 DueDate = DateTime.UtcNow.AddDays(-20),
@@ -161,8 +252,8 @@ public class ApplicationDbContext : DbContext
             new TaskItem
             {
                 TaskId = 2,
-                Title = "Implement authentication",
-                Description = "Set up Microsoft Entra ID authentication",
+                Title = "Implementar autenticacion",
+                Description = "Configurar la autenticacion con Microsoft Entra ID",
                 Priority = TaskPriority.Critical,
                 Status = Models.TaskStatus.InProgress,
                 DueDate = DateTime.UtcNow.AddDays(5),
@@ -175,8 +266,8 @@ public class ApplicationDbContext : DbContext
             new TaskItem
             {
                 TaskId = 3,
-                Title = "Create UI mockups",
-                Description = "Design user interface mockups for all main pages",
+                Title = "Crear maquetas de interfaz",
+                Description = "Disenar maquetas de interfaz de usuario para las paginas principales",
                 Priority = TaskPriority.Medium,
                 Status = Models.TaskStatus.NotStarted,
                 DueDate = DateTime.UtcNow.AddDays(10),
@@ -195,7 +286,7 @@ public class ApplicationDbContext : DbContext
                 ProjectMemberId = 1,
                 ProjectId = 1,
                 UserId = 3,
-                Role = "TeamLead",
+                Role = "Lider de equipo",
                 AssignedDate = DateTime.UtcNow.AddDays(-30)
             },
             new ProjectMember
@@ -203,7 +294,7 @@ public class ApplicationDbContext : DbContext
                 ProjectMemberId = 2,
                 ProjectId = 1,
                 UserId = 4,
-                Role = "Developer",
+                Role = "Desarrollador",
                 AssignedDate = DateTime.UtcNow.AddDays(-30)
             }
         );
@@ -213,8 +304,8 @@ public class ApplicationDbContext : DbContext
             new Announcement
             {
                 AnnouncementId = 1,
-                Title = "Welcome to ContosoDashboard",
-                Content = "Welcome to the new ContosoDashboard application. This platform will help you manage your tasks and projects more efficiently.",
+                Title = "Bienvenido a ContosoDashboard",
+                Content = "Bienvenido a la nueva aplicacion ContosoDashboard. Esta plataforma te ayudara a gestionar tus tareas y proyectos de forma mas eficiente.",
                 CreatedByUserId = 1,
                 PublishDate = DateTime.UtcNow,
                 ExpiryDate = DateTime.UtcNow.AddDays(30),

@@ -7,12 +7,12 @@ public class User
     [Key]
     public int UserId { get; set; }
 
-    [Required]
-    [EmailAddress]
+    [Required(ErrorMessage = "El correo electronico es obligatorio.")]
+    [EmailAddress(ErrorMessage = "Introduce una direccion de correo valida.")]
     [MaxLength(255)]
     public string Email { get; set; } = string.Empty;
 
-    [Required]
+    [Required(ErrorMessage = "El nombre para mostrar es obligatorio.")]
     [MaxLength(255)]
     public string DisplayName { get; set; } = string.Empty;
 
@@ -22,7 +22,7 @@ public class User
     [MaxLength(100)]
     public string? JobTitle { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "El rol es obligatorio.")]
     public UserRole Role { get; set; } = UserRole.Employee;
 
     [MaxLength(500)]
@@ -48,6 +48,11 @@ public class User
     public virtual ICollection<ProjectMember> ProjectMemberships { get; set; } = new List<ProjectMember>();
     public virtual ICollection<Notification> Notifications { get; set; } = new List<Notification>();
     public virtual ICollection<TaskComment> Comments { get; set; } = new List<TaskComment>();
+    public virtual ICollection<Document> UploadedDocuments { get; set; } = new List<Document>();
+    public virtual ICollection<DocumentShare> SharedDocuments { get; set; } = new List<DocumentShare>();
+    public virtual ICollection<DocumentShare> GrantedDocumentShares { get; set; } = new List<DocumentShare>();
+    public virtual ICollection<DocumentActivity> DocumentActivities { get; set; } = new List<DocumentActivity>();
+    public virtual ICollection<TaskDocumentLink> LinkedDocuments { get; set; } = new List<TaskDocumentLink>();
 }
 
 public enum UserRole

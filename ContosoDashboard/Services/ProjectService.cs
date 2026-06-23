@@ -50,6 +50,8 @@ public class ProjectService : IProjectService
             .Include(p => p.ProjectManager)
             .Include(p => p.Tasks)
             .ThenInclude(t => t.AssignedUser)
+            .Include(p => p.Documents)
+            .ThenInclude(d => d.UploadedByUser)
             .Include(p => p.ProjectMembers)
             .ThenInclude(pm => pm.User)
             .FirstOrDefaultAsync(p => p.ProjectId == projectId);

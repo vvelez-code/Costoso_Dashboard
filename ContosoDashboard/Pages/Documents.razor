@@ -1,0 +1,283 @@
+@page "/documents"
+@using System.Security.Claims
+@using ContosoDashboard.Pages.Components
+@attribute [Authorize]
+@inject IDocumentService DocumentService
+@inject IProjectService ProjectService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Documentos - ContosoDashboard</PageTitle>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-lg-5 mb-4 mb-lg-0">
+            <div class="card document-card">
+                <div class="card-header">
+                    <h2 class="h5 mb-0">Subir documento</h2>
+                </div>
+                <div class="card-body">
+                    <DocumentUploadForm ProjectOptions="projectOptions"
+                                        StatusMessage="statusMessage"
+                                        UploadSucceeded="uploadSucceeded"
+                                        IsUploading="isUploading"
+                                        OnUpload="HandleUploadAsync" />
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card document-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Mis documentos</h2>
+                    <span class="badge bg-primary rounded-pill">@documents.Count</span>
+                </div>
+                <div class="card-body">
+                    @if (documents.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Todavia no has subido ningun documento.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Titulo</th>
+                                        <th>Categoria</th>
+                                        <th>Proyecto</th>
+                                        <th>Subido</th>
+                                        <th>Tamano</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var document in documents)
+                                    {
+                                        var isEditing = editingDocumentId == document.DocumentId;
+                                        <tr>
+                                            <td>
+                                                @if (isEditing)
+                                                {
+                                                    <InputText class="form-control mb-2" @bind-Value="editModel.Title" />
+                                                    <InputTextArea class="form-control" rows="2" @bind-Value="editModel.Description" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="fw-semibold">@document.Title</div>
+                                                    @if (!string.IsNullOrWhiteSpace(document.Description))
+                                                    {
+                                                        <div class="text-muted small">@document.Description</div>
+                                                    }
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (isEditing)
+                                                {
+                                                    <InputText class="form-control" @bind-Value="editModel.Category" />
+                                                }
+                                                else
+                                                {
+                                                    @document.Category
+                                                }
+                                            </td>
+                                            <td>@(document.Project?.Name ?? "Personal")</td>
+                                            <td>@document.UploadDateUtc.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</td>
+                                            <td>@FormatFileSize(document.FileSizeBytes)</td>
+                                            <td>
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    <a class="btn btn-sm btn-outline-primary" href="@($"/documents/download/{document.DocumentId}")">Descargar</a>
+                                                    @if (CanPreview(document))
+                                                    {
+                                                        <a class="btn btn-sm btn-outline-secondary" href="@($"/documents/preview/{document.DocumentId}")" target="_blank">Vista previa</a>
+                                                    }
+
+                                                    @if (isEditing)
+                                                    {
+                                                        <button class="btn btn-sm btn-success" @onclick="() => SaveEditAsync(document.DocumentId)">Guardar</button>
+                                                        <button class="btn btn-sm btn-light" @onclick="CancelEdit">Cancelar</button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button class="btn btn-sm btn-outline-dark" @onclick="() => BeginEdit(document)">Editar</button>
+                                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteAsync(document.DocumentId)">Eliminar</button>
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly List<Document> documents = new();
+    private IReadOnlyList<DocumentUploadForm.ProjectOption> projectOptions = Array.Empty<DocumentUploadForm.ProjectOption>();
+    private string? statusMessage;
+    private bool uploadSucceeded;
+    private bool isUploading;
+    private int currentUserId;
+    private int? editingDocumentId;
+    private EditDocumentModel editModel = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCurrentUserAsync();
+        await LoadProjectsAsync();
+        await LoadDocumentsAsync();
+    }
+
+    private async Task LoadCurrentUserAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
+        if (userIdClaim != null)
+        {
+            int.TryParse(userIdClaim.Value, out currentUserId);
+        }
+    }
+
+    private async Task LoadProjectsAsync()
+    {
+        if (currentUserId <= 0)
+        {
+            return;
+        }
+
+        projectOptions = (await ProjectService.GetUserProjectsAsync(currentUserId))
+            .Select(project => new DocumentUploadForm.ProjectOption { ProjectId = project.ProjectId, Name = project.Name })
+            .ToList();
+    }
+
+    private async Task LoadDocumentsAsync()
+    {
+        documents.Clear();
+        if (currentUserId <= 0)
+        {
+            return;
+        }
+
+        documents.AddRange(await DocumentService.GetOwnedDocumentsAsync(currentUserId));
+    }
+
+    private async Task HandleUploadAsync(DocumentUploadForm.DocumentUploadInput input)
+    {
+        statusMessage = null;
+        uploadSucceeded = false;
+        isUploading = true;
+
+        await using var memoryStream = new MemoryStream(input.FileBytes);
+        var result = await DocumentService.UploadDocumentAsync(new DocumentUploadRequest
+        {
+            UserId = currentUserId,
+            Title = input.Title,
+            Description = input.Description,
+            Category = input.Category,
+            ProjectId = input.ProjectId,
+            Tags = input.Tags,
+            FileName = input.FileName,
+            ContentType = input.ContentType,
+            FileSizeBytes = input.FileSizeBytes,
+            FileStream = memoryStream
+        });
+
+        isUploading = false;
+        statusMessage = result.Message;
+        uploadSucceeded = result.Succeeded;
+
+        if (result.Succeeded)
+        {
+            await LoadDocumentsAsync();
+        }
+    }
+
+    private void BeginEdit(Document document)
+    {
+        editingDocumentId = document.DocumentId;
+        editModel = new EditDocumentModel
+        {
+            Title = document.Title,
+            Description = document.Description,
+            Category = document.Category,
+            Tags = document.Tags
+        };
+    }
+
+    private void CancelEdit()
+    {
+        editingDocumentId = null;
+        editModel = new EditDocumentModel();
+    }
+
+    private async Task SaveEditAsync(int documentId)
+    {
+        var result = await DocumentService.UpdateDocumentAsync(new DocumentUpdateRequest
+        {
+            DocumentId = documentId,
+            UserId = currentUserId,
+            Title = editModel.Title,
+            Description = editModel.Description,
+            Category = editModel.Category,
+            Tags = editModel.Tags
+        });
+
+        statusMessage = result.Message;
+        uploadSucceeded = result.Succeeded;
+
+        if (result.Succeeded)
+        {
+            editingDocumentId = null;
+            await LoadDocumentsAsync();
+        }
+    }
+
+    private async Task DeleteAsync(int documentId)
+    {
+        var deleted = await DocumentService.DeleteDocumentAsync(documentId, currentUserId);
+        statusMessage = deleted ? "Documento eliminado correctamente." : "No se pudo eliminar el documento.";
+        uploadSucceeded = deleted;
+
+        if (deleted)
+        {
+            await LoadDocumentsAsync();
+        }
+    }
+
+    private static bool CanPreview(Document document)
+    {
+        var extension = Path.GetExtension(document.OriginalFileName);
+        return extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".png", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string FormatFileSize(long bytes)
+    {
+        if (bytes < 1024)
+        {
+            return $"{bytes} B";
+        }
+
+        if (bytes < 1024 * 1024)
+        {
+            return $"{bytes / 1024.0:N1} KB";
+        }
+
+        return $"{bytes / 1024.0 / 1024.0:N1} MB";
+    }
+
+    private sealed class EditDocumentModel
+    {
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string Category { get; set; } = string.Empty;
+        public string? Tags { get; set; }
+    }
+}

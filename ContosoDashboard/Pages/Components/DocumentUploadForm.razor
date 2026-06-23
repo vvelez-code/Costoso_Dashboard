@@ -1,0 +1,195 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="uploadModel" OnValidSubmit="HandleValidSubmitAsync">
+    <DataAnnotationsValidator />
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Titulo</label>
+            <InputText class="form-control" @bind-Value="uploadModel.Title" />
+            <ValidationMessage For="() => uploadModel.Title" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Categoria</label>
+            <InputSelect class="form-select" @bind-Value="uploadModel.Category">
+                <option value="">Selecciona una categoria</option>
+                @foreach (var category in Categories)
+                {
+                    <option value="@category">@category</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="() => uploadModel.Category" />
+        </div>
+
+        <div class="col-md-12">
+            <label class="form-label">Descripcion</label>
+            <InputTextArea class="form-control" rows="3" @bind-Value="uploadModel.Description" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Proyecto asociado</label>
+            <InputSelect class="form-select" @bind-Value="uploadModel.ProjectId">
+                <option value="">Documento personal</option>
+                @foreach (var option in ProjectOptions)
+                {
+                    <option value="@option.ProjectId">@option.Name</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Etiquetas</label>
+            <InputText class="form-control" @bind-Value="uploadModel.Tags" />
+        </div>
+
+        <div class="col-md-12">
+            <label class="form-label">Archivo</label>
+            <InputFile @key="filePickerKey" class="form-control" OnChange="HandleFileSelected" />
+            @if (!string.IsNullOrWhiteSpace(selectedFileName))
+            {
+                <div class="form-text">Seleccionado: @selectedFileName (@selectedFileSizeText)</div>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(StatusMessage))
+    {
+        <div class="alert @(UploadSucceeded ? "alert-success" : "alert-danger") mt-3">@StatusMessage</div>
+    }
+
+    @if (IsUploading)
+    {
+        <div class="progress mt-3">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%">Subiendo...</div>
+        </div>
+    }
+
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary" disabled="@IsUploading">Subir</button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="ResetForm" disabled="@IsUploading">Limpiar</button>
+    </div>
+</EditForm>
+
+@code {
+    private UploadFormModel uploadModel = new();
+    private IBrowserFile? selectedFile;
+    private string filePickerKey = Guid.NewGuid().ToString("N");
+    private string? selectedFileName;
+    private string? selectedFileSizeText;
+
+    [Parameter]
+    public IReadOnlyList<ProjectOption> ProjectOptions { get; set; } = Array.Empty<ProjectOption>();
+
+    [Parameter]
+    public string? StatusMessage { get; set; }
+
+    [Parameter]
+    public bool UploadSucceeded { get; set; }
+
+    [Parameter]
+    public bool IsUploading { get; set; }
+
+    [Parameter]
+    public EventCallback<DocumentUploadInput> OnUpload { get; set; }
+
+    private static readonly string[] Categories =
+    {
+        "Documentos del proyecto",
+        "Recursos del equipo",
+        "Archivos personales",
+        "Informes",
+        "Presentaciones",
+        "Otros"
+    };
+
+    private void HandleFileSelected(InputFileChangeEventArgs args)
+    {
+        selectedFile = args.File;
+        selectedFileName = selectedFile?.Name;
+        selectedFileSizeText = selectedFile == null ? null : $"{selectedFile.Size / 1024.0:N1} KB";
+    }
+
+    private async Task HandleValidSubmitAsync()
+    {
+        if (selectedFile == null)
+        {
+            return;
+        }
+
+        var fileName = selectedFile.Name;
+        var fileSize = selectedFile.Size;
+        var contentType = selectedFile.ContentType;
+
+        await using var memoryStream = new MemoryStream();
+        await using (var fileStream = selectedFile.OpenReadStream(25 * 1024 * 1024))
+        {
+            await fileStream.CopyToAsync(memoryStream);
+        }
+
+        memoryStream.Position = 0;
+
+        await OnUpload.InvokeAsync(new DocumentUploadInput
+        {
+            Title = uploadModel.Title,
+            Description = uploadModel.Description,
+            Category = uploadModel.Category,
+            ProjectId = uploadModel.ProjectId,
+            Tags = uploadModel.Tags,
+            FileName = fileName,
+            FileSizeBytes = fileSize,
+            ContentType = contentType,
+            FileBytes = memoryStream.ToArray()
+        });
+
+        selectedFile = null;
+        filePickerKey = Guid.NewGuid().ToString("N");
+        selectedFileName = null;
+        selectedFileSizeText = null;
+        StateHasChanged();
+    }
+
+    private void ResetForm()
+    {
+        uploadModel = new UploadFormModel();
+        selectedFile = null;
+        filePickerKey = Guid.NewGuid().ToString("N");
+        selectedFileName = null;
+        selectedFileSizeText = null;
+    }
+
+    public sealed class ProjectOption
+    {
+        public int ProjectId { get; set; }
+        public string Name { get; set; } = string.Empty;
+    }
+
+    public sealed class DocumentUploadInput
+    {
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string Category { get; set; } = string.Empty;
+        public int? ProjectId { get; set; }
+        public string? Tags { get; set; }
+        public string FileName { get; set; } = string.Empty;
+        public string ContentType { get; set; } = string.Empty;
+        public long FileSizeBytes { get; set; }
+        public byte[] FileBytes { get; set; } = Array.Empty<byte>();
+    }
+
+    private sealed class UploadFormModel
+    {
+        [Required(ErrorMessage = "El titulo es obligatorio.")]
+        [MaxLength(255)]
+        public string Title { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
+
+        [Required(ErrorMessage = "La categoria es obligatoria.")]
+        public string Category { get; set; } = string.Empty;
+
+        public int? ProjectId { get; set; }
+
+        public string? Tags { get; set; }
+    }
+}

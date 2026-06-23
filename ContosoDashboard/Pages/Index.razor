@@ -7,12 +7,12 @@
 @inject INotificationService NotificationService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-<PageTitle>Dashboard - ContosoDashboard</PageTitle>
+<PageTitle>Inicio - ContosoDashboard</PageTitle>
 
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col">
-            <h1>Welcome, @userName!</h1>
+            <h1>Bienvenido, @userName</h1>
             <p class="text-muted">@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</p>
         </div>
     </div>
@@ -23,7 +23,7 @@
             <div class="col-md-3 mb-3">
                 <div class="card summary-card">
                     <div class="card-body">
-                        <h5 class="card-title">Active Tasks</h5>
+                        <h5 class="card-title">Tareas activas</h5>
                         <p class="card-text display-4">@summary.TotalActiveTasks</p>
                     </div>
                 </div>
@@ -31,7 +31,7 @@
             <div class="col-md-3 mb-3">
                 <div class="card summary-card">
                     <div class="card-body">
-                        <h5 class="card-title">Due Today</h5>
+                        <h5 class="card-title">Vencen hoy</h5>
                         <p class="card-text display-4 text-warning">@summary.TasksDueToday</p>
                     </div>
                 </div>
@@ -39,7 +39,7 @@
             <div class="col-md-3 mb-3">
                 <div class="card summary-card">
                     <div class="card-body">
-                        <h5 class="card-title">Active Projects</h5>
+                        <h5 class="card-title">Proyectos activos</h5>
                         <p class="card-text display-4 text-info">@summary.ActiveProjects</p>
                     </div>
                 </div>
@@ -47,8 +47,16 @@
             <div class="col-md-3 mb-3">
                 <div class="card summary-card">
                     <div class="card-body">
-                        <h5 class="card-title">Notifications</h5>
+                        <h5 class="card-title">Notificaciones</h5>
                         <p class="card-text display-4 text-danger">@summary.UnreadNotifications</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Documentos</h5>
+                        <p class="card-text display-4 text-success">@summary.DocumentCount</p>
                     </div>
                 </div>
             </div>
@@ -59,7 +67,7 @@
     {
         <div class="row mb-4">
             <div class="col">
-                <h3>Announcements</h3>
+                <h3>Anuncios</h3>
                 @foreach (var announcement in announcements)
                 {
                     <div class="card mb-3 announcement-card">
@@ -67,7 +75,7 @@
                             <h5 class="card-title">@announcement.Title</h5>
                             <p class="card-text">@announcement.Content</p>
                             <small class="text-muted">
-                                Posted by @announcement.CreatedByUser.DisplayName on @announcement.PublishDate.ToString("MMM dd, yyyy")
+                                Publicado por @announcement.CreatedByUser.DisplayName el @announcement.PublishDate.ToString("dd MMM yyyy")
                             </small>
                         </div>
                     </div>
@@ -78,43 +86,46 @@
 
     <div class="row">
         <div class="col-md-6">
-            <h3>Quick Actions</h3>
+            <h3>Acciones rapidas</h3>
             <div class="list-group">
                 <a href="/tasks" class="list-group-item list-group-item-action">
-                    <i class="bi bi-check2-square"></i> View My Tasks
+                    <i class="bi bi-check2-square"></i> Ver mis tareas
                 </a>
                 <a href="/projects" class="list-group-item list-group-item-action">
-                    <i class="bi bi-folder"></i> View My Projects
+                    <i class="bi bi-folder"></i> Ver mis proyectos
                 </a>
                 <a href="/notifications" class="list-group-item list-group-item-action">
-                    <i class="bi bi-bell"></i> View Notifications
+                    <i class="bi bi-bell"></i> Ver notificaciones
+                </a>
+                <a href="/documents" class="list-group-item list-group-item-action">
+                    <i class="bi bi-file-earmark-arrow-up"></i> Gestionar documentos
                 </a>
                 <a href="/profile" class="list-group-item list-group-item-action">
-                    <i class="bi bi-person"></i> Edit Profile
+                    <i class="bi bi-person"></i> Editar perfil
                 </a>
             </div>
         </div>
 
         <div class="col-md-6">
-            <h3>Recent Notifications</h3>
-            @if (recentNotifications != null && recentNotifications.Any())
+            <h3>Documentos recientes</h3>
+            @if (recentDocuments != null && recentDocuments.Any())
             {
                 <div class="list-group">
-                    @foreach (var notification in recentNotifications.Take(5))
+                    @foreach (var document in recentDocuments)
                     {
-                        <div class="list-group-item @(!notification.IsRead ? "bg-light" : "")">
+                        <div class="list-group-item">
                             <div class="d-flex w-100 justify-content-between">
-                                <h6 class="mb-1">@notification.Title</h6>
-                                <small>@GetRelativeTime(notification.CreatedDate)</small>
+                                <h6 class="mb-1">@document.Title</h6>
+                                <small>@GetRelativeTime(document.UploadDateUtc)</small>
                             </div>
-                            <p class="mb-1">@notification.Message</p>
+                            <p class="mb-1 text-muted">@document.Category</p>
                         </div>
                     }
                 </div>
             }
             else
             {
-                <p class="text-muted">No recent notifications</p>
+                <p class="text-muted">No hay documentos recientes</p>
             }
         </div>
     </div>
@@ -124,7 +135,8 @@
     private DashboardSummary? summary;
     private List<Announcement>? announcements;
     private List<Notification>? recentNotifications;
-    private string userName = "User";
+    private List<Document>? recentDocuments;
+    private string userName = "Usuario";
     private int currentUserId = 0;
 
     protected override async Task OnInitializedAsync()
@@ -132,7 +144,7 @@
         // Get the current user from authentication
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
-        userName = user.Identity?.Name ?? "User";
+        userName = user.Identity?.Name ?? "Usuario";
 
         // Get user ID from claims
         var userIdClaim = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
@@ -146,6 +158,7 @@
             summary = await DashboardService.GetDashboardSummaryAsync(currentUserId);
             announcements = await DashboardService.GetActiveAnnouncementsAsync();
             recentNotifications = await NotificationService.GetUserNotificationsAsync(currentUserId);
+            recentDocuments = await DashboardService.GetRecentDocumentsAsync(currentUserId);
         }
     }
 
@@ -154,14 +167,14 @@
         var timeSpan = DateTime.UtcNow - dateTime;
 
         if (timeSpan.TotalMinutes < 1)
-            return "Just now";
+            return "Justo ahora";
         if (timeSpan.TotalMinutes < 60)
-            return $"{(int)timeSpan.TotalMinutes} min ago";
+            return $"hace {(int)timeSpan.TotalMinutes} min";
         if (timeSpan.TotalHours < 24)
-            return $"{(int)timeSpan.TotalHours} hours ago";
+            return $"hace {(int)timeSpan.TotalHours} horas";
         if (timeSpan.TotalDays < 7)
-            return $"{(int)timeSpan.TotalDays} days ago";
+            return $"hace {(int)timeSpan.TotalDays} dias";
 
-        return dateTime.ToString("MMM dd, yyyy");
+        return dateTime.ToLocalTime().ToString("dd MMM yyyy");
     }
 }
